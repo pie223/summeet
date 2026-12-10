@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-// Keep people logged in for 30 days (the app's background notifications need a login that lasts).
-$sessionDays = 30;
+// Keep people logged in for 100 days (the app's background notifications need a login that lasts).
+$sessionDays = 100;
 ini_set('session.gc_maxlifetime', (string) (86400 * $sessionDays));
 
 // Keep the session files in a private folder of the site. On shared hosting the default folder is
