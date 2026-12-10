@@ -4,6 +4,21 @@ declare(strict_types=1);
 // Keep people logged in for 30 days (the app's background notifications need a login that lasts).
 $sessionDays = 30;
 ini_set('session.gc_maxlifetime', (string) (86400 * $sessionDays));
+
+// Keep the session files in a private folder of the site. On shared hosting the default folder is
+// shared with other websites, and their cleanup deletes our sessions after a few minutes or hours,
+// which logs people out. If the folder cannot be created, the default is used as before.
+$sessionDir = __DIR__ . '/../sessions';
+if (!is_dir($sessionDir)) {
+    @mkdir($sessionDir, 0700, true);
+}
+if (is_dir($sessionDir) && is_writable($sessionDir)) {
+    if (!is_file($sessionDir . '/.htaccess')) {
+        @file_put_contents($sessionDir . '/.htaccess',
+            "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n");
+    }
+    session_save_path($sessionDir);
+}
 session_set_cookie_params([
     'lifetime' => 86400 * $sessionDays,
     'path'     => '/',
